@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Neon Tic Tac Toe</title>
+
+<meta name="theme-color"
+content="#050816">
+
+<link rel="manifest"
+href="manifest.json">
+
+<style>
+
+/* RESET */
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial,sans-serif;
+}
+
+/* BODY */
+
+body{
+
+  background:#050816;
+
+  color:white;
+
+  min-height:100vh;
+
+  overflow:hidden;
+
+  display:flex;
+
+  justify-content:center;
+
+  align-items:center;
+}
+
+/* BACKGROUND */
+
+.bg{
+
+  position:absolute;
+
+  width:350px;
+  height:350px;
+
+  border-radius:50%;
+
+  background:#00f7ff33;
+
+  filter:blur(100px);
+
+  animation:float 6s infinite alternate;
+}
+
+.bg1{
+  top:-120px;
+  left:-120px;
+}
+
+.bg2{
+  bottom:-120px;
+  right:-120px;
+}
+
+@keyframes float{
+
+  from{
+    transform:translateY(0px);
+  }
+
+  to{
+    transform:translateY(60px);
+  }
+}
+
+/* SCREEN */
+
+.screen{
+
+  display:none;
+
+  flex-direction:column;
+
+  justify-content:center;
+
+  align-items:center;
+
+  width:100%;
+
+  z-index:2;
+}
+
+.active{
+  display:flex;
+}
+
+/* TITLE */
+
+h1{
+
+  font-size:55px;
+
+  margin-bottom:30px;
+
+  text-align:center;
+
+  color:#00f7ff;
+
+  text-shadow:
+
+  0 0 10px #00f7ff,
+  0 0 20px #00f7ff,
+  0 0 40px #00f7ff;
+}
+
+/* BUTTON */
+
+.btn{
+
+  width:260px;
+
+  padding:15px;
+
+  margin:10px;
+
+  border:none;
+
+  border-radius:15px;
+
+  background:#111827;
+
+  color:white;
+
+  font-size:20px;
+
+  cursor:pointer;
+
+  transition:0.3s;
+
+  box-shadow:
+  0 0 10px #00f7ff;
+}
+
+.btn:hover{
+
+  background:#00f7ff;
+
+  color:black;
+
+  transform:scale(1.05);
+}
+
+/* SCOREBOARD */
+
+.scoreboard{
+
+  display:flex;
+
+  gap:20px;
+
+  margin-top:10px;
+}
+
+.score{
+
+  background:#111827;
+
+  padding:12px 20px;
+
+  border-radius:12px;
+
+  font-size:20px;
+
+  box-shadow:
+  0 0 10px #00f7ff;
+}
+
+/* STATUS */
+
+.status{
+
+  margin-top:20px;
+
+  font-size:26px;
+
+  color:#00f7ff;
+
+  text-shadow:
+  0 0 10px #00f7ff;
+}
+
+/* BOARD */
+
+.board{
+
+  display:grid;
+
+  grid-template-columns:
+  repeat(3,minmax(90px,110px));
+
+  gap:12px;
+
+  justify-content:center;
+
+  margin-top:25px;
+}
+
+/* CELL */
+
+.cell{
+
+  width:100px;
+  height:100px;
+
+  background:#111827;
+
+  border-radius:20px;
+
+  display:flex;
+
+  justify-content:center;
+  align-items:center;
+
+  font-size:50px;
+
+  font-weight:bold;
+
+  cursor:pointer;
+
+  transition:0.3s;
+
+  border:2px solid #00f7ff;
+
+  box-shadow:
+
+  0 0 10px #00f7ff,
+  inset 0 0 10px #00f7ff;
+}
+
+.cell:hover{
+
+  transform:scale(1.05);
+
+  background:#00f7ff22;
+}
+
+/* WIN */
+
+.win{
+
+  animation:glow 0.7s infinite alternate;
+}
+
+@keyframes glow{
+
+  from{
+    box-shadow:0 0 10px #00f7ff;
+  }
+
+  to{
+    box-shadow:
+
+    0 0 20px #00f7ff,
+    0 0 40px #00f7ff,
+    0 0 60px #00f7ff;
+  }
+}
+
+/* CONTROLS */
+
+.controls{
+  margin-top:20px;
+}
+
+/* POPUP */
+
+.popup{
+
+  position:fixed;
+
+  top:50%;
+  left:50%;
+
+  transform:
+  translate(-50%,-50%)
+  scale(0);
+
+  background:#111827;
+
+  padding:40px;
+
+  border-radius:25px;
+
+  text-align:center;
+
+  z-index:10;
+
+  transition:0.4s;
+
+  box-shadow:
+
+  0 0 20px #00f7ff,
+  0 0 40px #00f7ff;
+}
+
+.popup.show{
+
+  transform:
+  translate(-50%,-50%)
+  scale(1);
+}
+
+.popup h2{
+
+  font-size:40px;
+
+  color:#00f7ff;
+
+  margin-bottom:20px;
+}
+
+/* MOBILE */
+
+@media(max-width:600px){
+
+  body{
+    padding:20px;
+  }
+
+  h1{
+    font-size:38px;
+  }
+
+  .board{
+
+    grid-template-columns:
+    repeat(3,90px);
+
+    gap:10px;
+  }
+
+  .cell{
+
+    width:90px;
+    height:90px;
+
+    font-size:42px;
+  }
+
+  .btn{
+
+    width:90%;
+
+    max-width:280px;
+  }
+
+  .status{
+
+    font-size:22px;
+
+    text-align:center;
+  }
+
+  .popup{
+
+    width:90%;
+
+    padding:30px;
+  }
+
+}
+
+/* HIDE SCROLLBAR */
+
+body::-webkit-scrollbar{
+  display:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- BACKGROUND -->
+
+<div class="bg bg1"></div>
+<div class="bg bg2"></div>
+
+<!-- HOME SCREEN -->
+
+<div id="homeScreen"
+class="screen active">
+
+<h1>NEON TIC TAC TOE</h1>
+
+<button class="btn"
+onclick="startGame('offline')">
+Offline Mode
+</button>
+
+<button class="btn"
+onclick="openComputerScreen()">
+Computer Mode
+</button>
+
+<button class="btn"
+onclick="onlineMode()">
+Online Mode
+</button>
+
+</div>
+
+<!-- COMPUTER SCREEN -->
+
+<div id="computerScreen"
+class="screen">
+
+<h1>SELECT AI</h1>
+
+<button class="btn"
+onclick="setDifficulty('easy')">
+Easy AI
+</button>
+
+<button class="btn"
+onclick="setDifficulty('medium')">
+Medium AI
+</button>
+
+<button class="btn"
+onclick="setDifficulty('hard')">
+Hard AI
+</button>
+
+<button class="btn"
+onclick="goHome()">
+Back
+</button>
+
+</div>
+
+<!-- GAME SCREEN -->
+
+<div id="gameScreen"
+class="screen">
+
+<h1>TIC TAC TOE</h1>
+
+<div class="scoreboard">
+
+<div class="score">
+X :
+<span id="xScore">0</span>
+</div>
+
+<div class="score">
+O :
+<span id="oScore">0</span>
+</div>
+
+</div>
+
+<div class="status"
+id="status">
+Player X Turn
+</div>
+
+<!-- BOARD -->
+
+<div class="board">
+
+<div class="cell"
+data-index="0"></div>
+
+<div class="cell"
+data-index="1"></div>
+
+<div class="cell"
+data-index="2"></div>
+
+<div class="cell"
+data-index="3"></div>
+
+<div class="cell"
+data-index="4"></div>
+
+<div class="cell"
+data-index="5"></div>
+
+<div class="cell"
+data-index="6"></div>
+
+<div class="cell"
+data-index="7"></div>
+
+<div class="cell"
+data-index="8"></div>
+
+</div>
+
+<!-- CONTROLS -->
+
+<div class="controls">
+
+<button class="btn"
+onclick="restartGame()">
+Restart
+</button>
+
+<button class="btn"
+onclick="returnHome()">
+Home
+</button>
+
+</div>
+
+</div>
+
+<!-- WIN POPUP -->
+
+<div class="popup"
+id="popup">
+
+<h2 id="winnerText"></h2>
+
+<button class="btn"
+onclick="closePopup()">
+Continue
+</button>
+
+</div>
+
+<script>
+
+/* ELEMENTS */
+
+const cells =
+document.querySelectorAll(".cell");
+
+const statusText =
+document.getElementById("status");
+
+const popup =
+document.getElementById("popup");
+
+const winnerText =
+document.getElementById("winnerText");
+
+const xScoreText =
+document.getElementById("xScore");
+
+const oScoreText =
+document.getElementById("oScore");
+
+/* VARIABLES */
+
+let board =
+["","","","","","","","",""];
+
+let currentPlayer = "X";
+
+let gameRunning = true;
+
+let mode = "offline";
+
+let difficulty = "easy";
+
+let xScore = 0;
+let oScore = 0;
+
+/* PATTERNS */
+
+const patterns = [
+
+[0,1,2],
+[3,4,5],
+[6,7,8],
+
+[0,3,6],
+[1,4,7],
+[2,5,8],
+
+[0,4,8],
+[2,4,6]
+
+];
+
+/* NAVIGATION */
+
+function hideAll(){
+
+  document
+  .querySelectorAll(".screen")
+  .forEach(screen=>{
+
+    screen.classList.remove("active");
+
+  });
+}
+
+function goHome(){
+
+  hideAll();
+
+  document
+  .getElementById("homeScreen")
+  .classList.add("active");
+}
+
+function openComputerScreen(){
+
+  hideAll();
+
+  document
+  .getElementById("computerScreen")
+  .classList.add("active");
+}
+
+function returnHome(){
+
+  restartGame();
+
+  goHome();
+}
+
+/* START GAME */
+
+function startGame(selectedMode){
+
+  mode = selectedMode;
+
+  hideAll();
+
+  document
+  .getElementById("gameScreen")
+  .classList.add("active");
+
+  restartGame();
+}
+
+/* DIFFICULTY */
+
+function setDifficulty(level){
+
+  difficulty = level;
+
+  startGame("computer");
+}
+
+/* ONLINE */
+
+function onlineMode(){
+
+  alert(
+  "Online Multiplayer Coming Soon"
+  );
+}
+
+/* EVENTS */
+
+cells.forEach(cell=>{
+
+  cell.addEventListener(
+  "click",
+  cellClicked
+  );
+
+});
+
+/* CLICK */
+
+function cellClicked(){
+
+  const index =
+  this.dataset.index;
+
+  if(
+    board[index] !== "" ||
+    !gameRunning
+  ){
+    return;
+  }
+
+  makeMove(index,currentPlayer);
+
+  if(
+    mode === "computer" &&
+    gameRunning &&
+    currentPlayer === "O"
+  ){
+
+    setTimeout(()=>{
+
+      computerMove();
+
+    },500);
+  }
+}
+
+/* MOVE */
+
+function makeMove(index,player){
+
+  board[index] = player;
+
+  cells[index].textContent =
+  player;
+
+  checkWinner();
+}
+
+/* COMPUTER AI */
+
+function computerMove(){
+
+  if(difficulty === "easy"){
+
+    easyMove();
+
+  }else if(difficulty === "medium"){
+
+    if(Math.random() < 0.5){
+
+      bestMove();
+
+    }else{
+
+      easyMove();
+    }
+
+  }else{
+
+    bestMove();
+  }
+}
+
+/* EASY */
+
+function easyMove(){
+
+  let empty = [];
+
+  board.forEach((cell,index)=>{
+
+    if(cell === ""){
+      empty.push(index);
+    }
+
+  });
+
+  let randomIndex =
+
+  empty[
+  Math.floor(
+  Math.random()*empty.length
+  )
+  ];
+
+  makeMove(randomIndex,"O");
+}
+
+/* HARD */
+
+function bestMove(){
+
+  let bestScore = -Infinity;
+
+  let move;
+
+  for(let i=0;i<9;i++){
+
+    if(board[i] === ""){
+
+      board[i] = "O";
+
+      let score =
+      minimax(board,false);
+
+      board[i] = "";
+
+      if(score > bestScore){
+
+        bestScore = score;
+        move = i;
+      }
+    }
+  }
+
+  makeMove(move,"O");
+}
+
+/* MINIMAX */
+
+function minimax(board,isMaximizing){
+
+  let result =
+  checkWinnerAI();
+
+  if(result !== null){
+
+    const scores = {
+
+      X:-1,
+      O:1,
+      draw:0
+    };
+
+    return scores[result];
+  }
+
+  if(isMaximizing){
+
+    let bestScore = -Infinity;
+
+    for(let i=0;i<9;i++){
+
+      if(board[i] === ""){
+
+        board[i] = "O";
+
+        let score =
+        minimax(board,false);
+
+        board[i] = "";
+
+        bestScore =
+        Math.max(score,bestScore);
+      }
+    }
+
+    return bestScore;
+
+  }else{
+
+    let bestScore = Infinity;
+
+    for(let i=0;i<9;i++){
+
+      if(board[i] === ""){
+
+        board[i] = "X";
+
+        let score =
+        minimax(board,true);
+
+        board[i] = "";
+
+        bestScore =
+        Math.min(score,bestScore);
+      }
+    }
+
+    return bestScore;
+  }
+}
+
+/* AI CHECK */
+
+function checkWinnerAI(){
+
+  for(let pattern of patterns){
+
+    let [a,b,c] = pattern;
+
+    if(
+
+      board[a] &&
+      board[a] === board[b] &&
+      board[a] === board[c]
+
+    ){
+
+      return board[a];
+    }
+  }
+
+  if(!board.includes("")){
+    return "draw";
+  }
+
+  return null;
+}
+
+/* CHECK WINNER */
+
+function checkWinner(){
+
+  let won = false;
+
+  for(let pattern of patterns){
+
+    let [a,b,c] = pattern;
+
+    if(
+
+      board[a] &&
+      board[a] === board[b] &&
+      board[a] === board[c]
+
+    ){
+
+      won = true;
+
+      cells[a].classList.add("win");
+      cells[b].classList.add("win");
+      cells[c].classList.add("win");
+
+      break;
+    }
+  }
+
+  if(won){
+
+    popup.classList.add("show");
+
+    winnerText.textContent =
+    currentPlayer + " Wins!";
+
+    if(currentPlayer === "X"){
+
+      xScore++;
+
+      xScoreText.textContent =
+      xScore;
+
+    }else{
+
+      oScore++;
+
+      oScoreText.textContent =
+      oScore;
+    }
+
+    gameRunning = false;
+
+    return;
+  }
+
+  if(!board.includes("")){
+
+    popup.classList.add("show");
+
+    winnerText.textContent =
+    "DRAW!";
+
+    gameRunning = false;
+
+    return;
+  }
+
+  currentPlayer =
+
+  currentPlayer === "X"
+  ? "O"
+  : "X";
+
+  statusText.textContent =
+
+  "Player " +
+  currentPlayer +
+  " Turn";
+}
+
+/* RESTART */
+
+function restartGame(){
+
+  board =
+  ["","","","","","","","",""];
+
+  currentPlayer = "X";
+
+  gameRunning = true;
+
+  statusText.textContent =
+  "Player X Turn";
+
+  cells.forEach(cell=>{
+
+    cell.textContent = "";
+
+    cell.classList.remove("win");
+
+  });
+}
+
+/* POPUP */
+
+function closePopup(){
+
+  popup.classList.remove("show");
+
+  restartGame();
+}
+
+/* PWA */
+
+if("serviceWorker" in navigator){
+
+  navigator.serviceWorker
+  .register("./sw.js")
+
+  .then(()=>{
+
+    console.log("PWA Ready");
+
+  });
+
+}
+
+</script>
+
+</body>
+</html>
